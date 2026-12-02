@@ -16,38 +16,42 @@ import me.spartacus04.stackablecuring.StackableCuring.Companion.INSTANCE
 @Suppress("propertyName")
 data class Config(
     @ConfigField(
-        "Villager Blacklist",
+        "villagerBlacklist",
         "The list of blacklisted villagers",
         "[]"
     )
-    @SerializedName("villagerBlacklist")
     var VILLAGER_BLACKLIST: ArrayList<String> = ArrayList(),
+    
+    @ConfigField(
+        "disablePricePenalty",
+        "Indicates if the price penalty should be disabled",
+        "true"
+    )
+    var DISABLE_PRICE_PENALTY: Boolean = true,
+
 
     @ConfigField(
-        "Uninstall Mode",
+        "uninstallMode",
         "If enabled, the plugin will revert all it's changes",
         "false"
     )
-    @SerializedName("uninstallMode")
     var UNINSTALL_MODE: Boolean = false,
 
     @ConfigField(
-        "Check for Updates",
+        "updateCheck",
         "Allows the plugin to check for updates",
         "true"
     )
-    @SerializedName("updateCheck")
     var CHECK_UPDATE: Boolean = true,
 
     @ConfigField(
-        "Allow Metrics",
+        "allowMetrics",
         "Allows the plugin to send metrics data",
         "true"
     )
-    @SerializedName("allowMetrics")
     var ALLOW_METRICS: Boolean = true
 ) : FileBind("config.json", Config::class.java, INSTANCE) {
     @Suppress("unused")
-    @SerializedName("\$schema")
+    @SerializedName($$"$schema")
     private val schema = "https://raw.githubusercontent.com/spartacus04/StackableCuring/master/configSchema.json"
 }

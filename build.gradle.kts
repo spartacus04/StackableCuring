@@ -43,7 +43,7 @@ dependencies {
     compileOnly("de.tr7zw:item-nbt-api-plugin:2.16.1")
     implementation("org.jetbrains.kotlin:kotlin-stdlib")
     implementation("org.bstats:bstats-bukkit:3.2.1")
-    implementation("com.github.spartacus04:colosseum:1.2.6")
+    implementation("com.github.spartacus04:colosseum:1.2.8")
 }
 
 group = "me.spartacus04.stackablecuring"

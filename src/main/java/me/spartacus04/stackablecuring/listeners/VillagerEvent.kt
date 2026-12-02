@@ -23,6 +23,8 @@ internal class VillagerEvent(val plugin: ColosseumPlugin) : ColosseumListener(pl
         if(!CONFIG.UNINSTALL_MODE) return
 
         val villager = e.rightClicked as? Villager ?: return
+        
+        if(CONFIG.DISABLE_PRICE_PENALTY) villager.recipes.forEach { it.demand = 0}
 
         NBT.modify(villager) {
             val gossips = it.getCompoundList("Gossips")

@@ -25,6 +25,9 @@
         ]
       }
     },
+    "disablePricePenalty": {
+      "type": "boolean"
+    },
     "uninstallMode": {
       "type": "boolean"
     },
