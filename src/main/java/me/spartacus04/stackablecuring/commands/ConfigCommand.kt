@@ -26,6 +26,20 @@ class ConfigCommand(plugin: ColosseumPlugin) : ColosseumNestedCommand(plugin, "c
             ctx.sender.sendConfirm(plugin, "Config saved!")
         }
     },
+    object : ColosseumCommand(plugin) {
+        override val commandData = commandDescriptor("disablePricePenalty") {
+            arguments.add(ArgumentBoolean())
+        }
+
+        override fun execute(ctx: CommandContext<CommandSender>) {
+            val value = ctx.getArgument<Boolean>(0)
+
+            CONFIG.DISABLE_PRICE_PENALTY = value
+            CONFIG.save()
+
+            ctx.sender.sendConfirm(plugin, "Config saved!")
+        }
+    },
     object : ColosseumBaseCommand(plugin, "villagerBlackList", listOf(
         object : ColosseumCommand(plugin) {
             override val commandData = commandDescriptor("add") {
