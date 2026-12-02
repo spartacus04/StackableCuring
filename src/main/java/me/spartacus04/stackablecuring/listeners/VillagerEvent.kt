@@ -36,7 +36,7 @@ internal class VillagerEvent(val plugin: ColosseumPlugin) : ColosseumListener(pl
 
     // This event is called when a zombie villager is cured
     // It handles the logic of adding the gossip to the cured villager
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler
     fun onVillagerTransformEvent(e: EntityTransformEvent) {
         if(CONFIG.UNINSTALL_MODE) return
         if(e.transformReason != EntityTransformEvent.TransformReason.CURED) return
