@@ -49,8 +49,9 @@ internal class VillagerEvent(val plugin: ColosseumPlugin) : ColosseumListener(pl
 
 
         val lastMajorGossipValue = getMajorPositiveGossip(zombieVillager, player)
-        traceGossips("cured-event zombie previous=$lastMajorGossipValue", zombieVillager)
-        traceGossips("cured-event villager", curedVillager)
+        
+        plugin.colosseumLogger.debug("Cured zombie villager ${zombieVillager.uniqueId} by player ${player.name} (${player.uniqueId}) with last major gossip value $lastMajorGossipValue")
+        plugin.colosseumLogger.debug("Cured villager ${curedVillager.uniqueId}")
 
         // If the last major gossip value is 0, we don't need to do anything as the villager was never cured before
         if(lastMajorGossipValue == 0) return
@@ -58,7 +59,6 @@ internal class VillagerEvent(val plugin: ColosseumPlugin) : ColosseumListener(pl
         // Entity-bound scheduling follows the villager's owning region on Folia.
         // Keep the delay so vanilla conversion/reputation processing finishes first.
         plugin.scheduler.runTaskLater(curedVillager, {
-            traceGossips("before-write expected=${lastMajorGossipValue + 20}", curedVillager)
             NBT.modify(curedVillager) {
                 val gossips = it.getCompoundList("Gossips")
 
@@ -68,19 +68,9 @@ internal class VillagerEvent(val plugin: ColosseumPlugin) : ColosseumListener(pl
                     }
                 }
             }
-            traceGossips("after-write", curedVillager)
-            if (diagnostics) plugin.scheduler.runTaskLater(curedVillager, {
-                traceGossips("verify-after-20-ticks", curedVillager)
-            }, 20)
+            
+            plugin.colosseumLogger.debug("Updated cured villager ${curedVillager.uniqueId} major gossip value to ${lastMajorGossipValue + 20}")
         }, 1)
-    }
-
-    private val diagnostics = java.lang.Boolean.getBoolean("stackablecuring.debug")
-
-    private fun traceGossips(phase: String, entity: Entity) {
-        if (!diagnostics) return
-        val gossips = NBT.get<String>(entity) { it.getCompoundList("Gossips").toString() }
-        plugin.logger.info("[CureTrace] $phase entity=${entity.uniqueId} thread=${Thread.currentThread().name} Gossips=$gossips")
     }
 
     fun getMajorPositiveGossip(villager: Entity, offlinePlayer: OfflinePlayer): Int =
