@@ -56,8 +56,6 @@ internal class VillagerEvent(val plugin: ColosseumPlugin) : ColosseumListener(pl
         // If the last major gossip value is 0, we don't need to do anything as the villager was never cured before
         if(lastMajorGossipValue == 0) return
 
-        // Entity-bound scheduling follows the villager's owning region on Folia.
-        // Keep the delay so vanilla conversion/reputation processing finishes first.
         plugin.scheduler.runTaskLater(curedVillager, {
             NBT.modify(curedVillager) {
                 val gossips = it.getCompoundList("Gossips")
