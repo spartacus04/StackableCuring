@@ -4,61 +4,45 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.ref_name }}
+      instantrestockVersion: ${{ github.ref_name }}
+    
     steps:
-        # Setup
-      - uses: actions/checkout@v4
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
         with:
-          java-version: 17
-          distribution: adopt
+          java-version: 25
+          distribution: temurin
+          java-package: jdk+jmods
 
-      - name: Cache Gradle dependencies
-        uses: actions/cache@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
-          path: ~/.gradle/caches
-          key: ${{ runner.OS }}-gradle-${{ hashFiles('**/*.gradle') }}
-          restore-keys: |
-            ${{ runner.OS }}-gradle-    
+          cache-provider: basic
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Get artifact version
-        id: get_version
-        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
-
-        # Build and publish
       - name: Build with Gradle
         run: ./gradlew proguardJar
-        env:
-          stackableCuringVersion: ${{ env.VERSION }}
 
       - name: Publish to Modrinth
         run: ./gradlew modrinth
         env:
           modrinthApiKey: ${{ secrets.MODRINTH_TOKEN }}
           modrinthChangelog: ${{ github.event.release.body }}
-          stackableCuringVersion: ${{ env.VERSION }}
 
       - name: Publish to Hangar
         run: ./gradlew publishPluginPublicationToHangar
         env:
           hangarApiKey: ${{ secrets.HANGAR_TOKEN }}
           hangarChangelog: ${{ github.event.release.body }}
-          stackableCuringVersion: ${{ env.VERSION }}
 
-        # Attach output to release
       - name: Attach artifact to release
-        id: upload-release-asset
-        uses: actions/upload-release-asset@v1.0.2
+        run: gh release upload "${VERSION}" "./build/libs/stackablecuring_${VERSION}.jar" --clobber
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ./build/libs/stackablecuring_${{ env.VERSION }}.jar
-          asset_name: stackablecuring_${{ env.VERSION }}.jar
-          asset_content_type: application/java-archive
