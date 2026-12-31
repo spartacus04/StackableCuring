@@ -33,11 +33,16 @@
     },
     "updateCheck": {
       "type": "boolean"
+    },
+    "allowMetrics": {
+      "type": "boolean"
     }
   },
   "required": [
     "villagerBlacklist",
+    "disablePricePenalty",
     "uninstallMode",
-    "updateCheck"
+    "updateCheck",
+    "allowMetrics"
   ]
 }

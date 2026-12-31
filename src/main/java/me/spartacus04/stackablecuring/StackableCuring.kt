@@ -2,7 +2,8 @@ package me.spartacus04.stackablecuring
 
 import me.spartacus04.colosseum.ColosseumPlugin
 import me.spartacus04.colosseum.config.FileBind
-import me.spartacus04.stackablecuring.commands.MainCommand
+import me.spartacus04.stackablecuring.commands.ConfigCommand
+import me.spartacus04.stackablecuring.commands.ReloadCommand
 import me.spartacus04.stackablecuring.config.Config
 import me.spartacus04.stackablecuring.listeners.PlayerJoinEvent
 import me.spartacus04.stackablecuring.listeners.VillagerEvent
@@ -14,6 +15,7 @@ class StackableCuring : ColosseumPlugin() {
         if(serverVersion < "1.20.2") {
             colosseumLogger.warn("This plugin is unnecessary on versions prior to 1.20.2, as such it will be disabled.")
             server.pluginManager.disablePlugin(this)
+            return
         }
 
         INSTANCE = this
@@ -24,11 +26,13 @@ class StackableCuring : ColosseumPlugin() {
         }
 
         registerCommands {
-            addCommand(MainCommand::class.java)
+            registerMainCommand("stackablecuring", ConfigCommand::class.java, ReloadCommand::class.java )
         }
-
-        VillagerEvent(this).register()
-        PlayerJoinEvent(this).register()
+        
+        registerListeners(
+            VillagerEvent::class.java,
+            PlayerJoinEvent::class.java
+        )
 
         if(CONFIG.ALLOW_METRICS)
             Metrics(this, 20757)
