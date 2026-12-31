@@ -85,6 +85,7 @@ tasks.register<ProGuardTask>("proguardJar") {
     dependsOn("shadowJar")
 
     injars(tasks.shadowJar.flatMap { it.archiveFile })
+    libraryjars(configurations.compileClasspath.get())
 
     configuration("proguard-rules.pro")
 
@@ -133,7 +134,7 @@ dokka {
             version = "$version - $githubTag"
         }
 
-        customStyleSheets.from(file("docsAssets/logo-styles.css"))
+        customStyleSheets.from(file("docsAssets/custom-logo.css"))
         customAssets.from(file("icon.webp"))
         footerMessage = "StackableCuring is licensed under the <a href=\"https://github.com/spartacus04/StackableCuring/blob/master/LICENSE.MD\">MIT</a> License."
     }
