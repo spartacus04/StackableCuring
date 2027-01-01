@@ -3,15 +3,6 @@ name: Publish Release
 on:
   release:
     types: [published]
-  workflow_dispatch:
-    inputs:
-      version:
-        description: Release tag to publish
-        required: true
-      changelog:
-        description: Changelog
-        required: false
-        default: ''
 
 permissions:
   contents: write
@@ -20,8 +11,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VERSION: ${{ inputs.version || github.ref_name }}
-      stackableCuringVersion: ${{ inputs.version || github.ref_name }}
+      VERSION: ${{ github.ref_name }}
+      stackableCuringVersion: ${{ github.ref_name }}
     
     steps:
       - uses: actions/checkout@v7
@@ -43,13 +34,13 @@ jobs:
         run: ./gradlew modrinth
         env:
           modrinthApiKey: ${{ secrets.MODRINTH_TOKEN }}
-          modrinthChangelog: ${{ github.event.release.body || inputs.changelog }}
+          modrinthChangelog: ${{ github.event.release.body }}
 
       - name: Publish to Hangar
         run: ./gradlew publishPluginPublicationToHangar
         env:
           hangarApiKey: ${{ secrets.HANGAR_TOKEN }}
-          hangarChangelog: ${{ github.event.release.body || inputs.changelog }}
+          hangarChangelog: ${{ github.event.release.body }}
 
       - name: Attach artifact to release
         run: gh release upload "${VERSION}" "./build/libs/stackablecuring_${VERSION}.jar" --clobber
